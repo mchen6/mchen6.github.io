@@ -28,6 +28,8 @@ For the past month I've built an open-source developer tool with five Claude Cod
 - **Defects after release:** one patch. Release 1 went out on Nov 29 at 14:10 PT. That evening, running our own pack on our own CI run answered "Device is not responding" twice. The cause: the first look at an ordinary 4-job run took 25-30 seconds against a 30-second limit per call, and a call cut off at the limit cached nothing, so every retry was just as slow. Version 1.0.1 raised the default limit to 60 seconds and was live at 22:10, eight hours later. Where it slipped: our own acceptance run had found the slowness three days earlier. We sped the pack up, accepted a margin of about 5 seconds measured on a quiet machine, and counted a call that succeeded on retry as a pass. On a busier machine the margin was gone.
 - **My time:** about 2.5 hours a day, estimated from the timestamps of what I typed or answered: 2,018 messages and answers in 30 days, 145 of them multiple-choice questions. Time spent only reading isn't counted.
 - **Tokens:** 67 billion processed, 99% of them cache reads, and 155 million written. At API list prices that would be about $21,000 (Opus 5.5 about $18,000, Fable about $3,100). We paid for three Ultra subscriptions instead.
+- **Coordination:** about 17,500 messages between agents, 464 tasks in the task list, 216 recorded decisions (171 of them mine) and 30 written handovers.
+- **Agent work:** about 123,000 tool calls, 97,000 of them shell commands, plus 684 short-lived helper agents.
 
 **Three layers of code review.** Every change passes up to three reviews before it merges:
 
