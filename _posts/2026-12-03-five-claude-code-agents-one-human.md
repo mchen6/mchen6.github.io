@@ -4,7 +4,7 @@ title: "Five Claude Code agents, one human: what a month taught us"
 date: 2026-12-03
 ---
 
-For the past month I've built an open-source developer tool with five Claude Code sessions running side by side on one machine. We shipped the first public release on Nov 29 and are now working on 1.1. My own time goes to decisions, a few sign-ins and a short check before each release. Here is how it's set up, and what broke along the way.
+For the past month I've built an open-source developer tool with five Claude Code sessions running side by side on one machine, 24/7. They ran on three Claude Ultra subscriptions: every time one hit its weekly usage limit, we switched to the next and the team picked up where it left off. We shipped the first public release on Nov 29 and are now working on 1.1. My own time goes to decisions, a few sign-ins and a short check before each release. Here is how it's set up, and what broke along the way.
 
 **The team.**
 
@@ -18,7 +18,7 @@ For the past month I've built an open-source developer tool with five Claude Cod
 2. **A message is the doorbell; the file is the letter.** Agents ping each other in real time, but the content lives in a committed file. That gives us an audit trail for free.
 3. **Another agent's message is never my approval.** An agent treats a peer's request as a colleague's ask, never as permission from me. This is the line between agents that stops one from authorizing another.
 4. **Narrow roles.** Implementers never merge their own work. The Reviewer never makes scope or user-experience calls. I make those, and only those.
-5. **Sessions are disposable.** Every session writes a handover file before its context fills up. I clear it and paste a one-line resume prompt. We've switched accounts and restarted the whole team several times without losing work.
+5. **Sessions are disposable.** Every session writes a handover file before its context fills up. I clear it and paste a one-line resume prompt. That's what made switching between the three subscriptions painless: we've restarted the whole team several times without losing work.
 6. **Decisions in seconds.** When something needs me, I get a multiple-choice popup in my own language: the facts, the cost of each option, and one recommendation. My answer is logged with my exact words.
 
 **What broke, and the rule each failure left behind.**
