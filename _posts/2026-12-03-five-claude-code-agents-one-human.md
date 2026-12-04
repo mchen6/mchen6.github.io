@@ -21,6 +21,12 @@ For the past month I've built an open-source developer tool with five Claude Cod
 5. **Sessions are disposable.** Every session writes a handover file before its context fills up. I clear it and paste a one-line resume prompt. That's what made switching between the three subscriptions painless: we've restarted the whole team several times without losing work.
 6. **Decisions in seconds.** When something needs me, I get a multiple-choice popup in my own language: the facts, the cost of each option, and one recommendation. My answer is logged with my exact words.
 
+**Three layers of code review.** Every change passes up to three reviews before it merges:
+
+1. The implementer reviews its own diff with Claude Opus at medium effort before it opens a pull request.
+2. The Reviewer reviews it again, and merges only on green CI.
+3. For risky changes, and before each release, a second model, Claude Fable, reviews it independently.
+
 **What broke, and the rule each failure left behind.**
 
 | What happened | The rule now |
@@ -34,7 +40,7 @@ For the past month I've built an open-source developer tool with five Claude Cod
 | A request sat unanswered for 8 hours because the ping was missed | Every half hour, Business scans the repo for unanswered threads instead of waiting for pings |
 | Worktrees and Docker cache filled the disk | Remove a worktree when its task merges; clear Docker under 40 GB free |
 
-**After an outside review.** A reviewer read our write-up and flagged the same missed-ping problem, so we added the inbox scan. They also asked how anyone downstream can know a logged decision really came from me. Now every Friday I get a two-minute list of the decisions recorded in my name, to skim for mistakes. Cross-model review was already in place: a second model independently reviews before each release and on major changes.
+**After an outside review.** A reviewer read our write-up and flagged the same missed-ping problem, so we added the inbox scan. They also asked how anyone downstream can know a logged decision really came from me. Now every Friday I get a two-minute list of the decisions recorded in my name, to skim for mistakes. Cross-model review was already in place: it's the third layer above.
 
 **What's still open.**
 
