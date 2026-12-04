@@ -21,6 +21,21 @@ For the past month I've built an open-source developer tool with five Claude Cod
 5. **Sessions are disposable.** Every session writes a handover file before its context fills up. I clear it and paste a one-line resume prompt. We've switched accounts and restarted the whole team several times without losing work.
 6. **Decisions in seconds.** When something needs me, I get a multiple-choice popup in my own language: the facts, the cost of each option, and one recommendation. My answer is logged with my exact words.
 
+**Two files run the project.**
+
+*DECISIONS.md, the decision log.*
+
+- Append-only, in a private planning repo. Each entry has the date and time, who decided, and, when it's my decision, my exact words.
+- Business writes the entry when I decide. Old entries are never edited: if I change my mind, a new entry points back to the one it replaces.
+- Every session reads the latest entries when it starts or resumes. The Reviewer turns each new decision into tasks. Every week, Business checks that each technical decision actually reached the task list.
+
+*The task register, one table for all the work.*
+
+- One row per task: its id, which release it belongs to, what it is with the evidence, its owner (A, B or C), its status, what it depends on, which files it touches, and who must approve it.
+- Rules every session follows sit at the top: commit messages, when security findings can wait, wording goes through the Reviewer, no blocking questions to me at night.
+- Only the Reviewer edits it. It updates the register on every new task, every status change and every merge.
+- Each implementer has its own lane, ordered by my priorities. The Reviewer hands out the next row; an implementer that finishes and hears nothing for 10 minutes takes the next row in its own lane itself, if nothing it depends on is still open and no one else is changing the same files.
+
 **The numbers (Nov 4 to Dec 3, 30 days).**
 
 - **Merged pull requests:** 1,130 across 14 repositories: 552 in the runtime, 299 in the installer, 84 in the first pack, the rest in its modules. Another 140 were closed without merging.
