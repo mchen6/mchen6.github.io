@@ -21,6 +21,14 @@ For the past month I've built an open-source developer tool with five Claude Cod
 5. **Sessions are disposable.** Every session writes a handover file before its context fills up. I clear it and paste a one-line resume prompt. That's what made switching between the three subscriptions painless: we've restarted the whole team several times without losing work.
 6. **Decisions in seconds.** When something needs me, I get a multiple-choice popup in my own language: the facts, the cost of each option, and one recommendation. My answer is logged with my exact words.
 
+**The numbers (Nov 4 to Dec 3, 30 days).**
+
+- **Merged pull requests:** 1,130 across 14 repositories: 552 in the runtime, 299 in the installer, 84 in the first pack, the rest in its modules. Another 140 were closed without merging.
+- **Changed after review:** 52% of merged pull requests (588) got new commits after they were opened, from the Reviewer, the cross-model review or a CI failure; 2,444 such commits in all. GitHub can't show the Reviewer's verdicts (every agent works under my account), so this is the closest measure of "sent back".
+- **Defects after release:** one patch. Release 1 went out on Nov 29 at 14:10 PT. That evening, running our own pack on our own CI run answered "Device is not responding" twice. The cause: the first look at an ordinary 4-job run took 25-30 seconds against a 30-second limit per call, and a call cut off at the limit cached nothing, so every retry was just as slow. Version 1.0.1 raised the default limit to 60 seconds and was live at 22:10, eight hours later. Where it slipped: our own acceptance run had found the slowness three days earlier. We sped the pack up, accepted a margin of about 5 seconds measured on a quiet machine, and counted a call that succeeded on retry as a pass. On a busier machine the margin was gone.
+- **My time:** about 2.5 hours a day, estimated from the timestamps of what I typed or answered: 2,018 messages and answers in 30 days, 145 of them multiple-choice questions. Time spent only reading isn't counted.
+- **Tokens:** 67 billion processed, 99% of them cache reads, and 155 million written. At API list prices that would be about $21,000 (Opus 5.5 about $18,000, Fable about $3,100). We paid for three Ultra subscriptions instead.
+
 **Three layers of code review.** Every change passes up to three reviews before it merges:
 
 1. The implementer reviews its own diff with Claude Opus at medium effort before it opens a pull request.
