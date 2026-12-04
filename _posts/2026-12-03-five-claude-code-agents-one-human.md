@@ -27,6 +27,14 @@ For the past month I've built an open-source developer tool with five Claude Cod
 2. The Reviewer reviews it again, and merges only on green CI.
 3. For risky changes, and before each release, a second model, Claude Fable, reviews it independently.
 
+**Where review findings go.**
+
+- A problem in the change itself is fixed in the same pull request, and the fix is reviewed again before it merges.
+- A real problem outside the change (a bug that was already there, a hardening idea) becomes a new row in the task list, noting where it was found and how to reproduce it.
+- The Reviewer sorts each row by rules I set: a credential leak, one module reaching another's data, or code running without the user's yes must be fixed before release; low findings and defence in depth go to the next version; nothing below Medium blocks a merge.
+- From there it is dispatched like any other task: into an implementer's queue, in my priority order.
+- If a fix changes what users read, the new wording goes to Business before it merges.
+
 **What broke, and the rule each failure left behind.**
 
 | What happened | The rule now |
