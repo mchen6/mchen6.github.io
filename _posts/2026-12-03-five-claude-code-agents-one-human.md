@@ -12,6 +12,170 @@ For the past month I've built an open-source developer tool with five Claude Cod
 - **Reviewer:** the tech lead. It keeps the task list, hands out work, reviews pull requests and merges them on green CI.
 - **Implementers A, B and C:** each works through its own ordered queue of tasks, in its own git worktree.
 
+**How it fits together.**
+
+<figure style="margin: 1.5em 0;">
+<svg viewBox="0 0 1000 892" role="img" style="max-width: 100%; height: auto; color: inherit;" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" aria-label="How the five Claude Code agents work together. The human talks only to Business, through multiple-choice popups whose answers are logged word for word. Business messages only the Reviewer; the Reviewer dispatches work to Implementers A, B and C, reviews their pull requests and merges on green CI, with Claude Fable as an independent second reviewer. A hook wakes the Reviewer when work is ready or an implementer is idle. Every agent writes to and reads from one private git repo: the decision log, the task register, inbox threads and handovers. Each session's context is disposable: near 300K tokens it writes a handover, is cleared, and resumes from the handover and the latest decisions.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <!-- human -->
+    <rect x="350" y="20" width="300" height="84" rx="10" stroke="#c2410c" stroke-width="2.5"/>
+    <!-- agents -->
+    <rect x="40" y="170" width="240" height="70" rx="8"/>
+    <rect x="370" y="170" width="260" height="70" rx="8"/>
+    <rect x="300" y="320" width="120" height="60" rx="8"/>
+    <rect x="440" y="320" width="120" height="60" rx="8"/>
+    <rect x="580" y="320" width="120" height="60" rx="8"/>
+    <!-- code + fable -->
+    <rect x="300" y="420" width="400" height="72" rx="8"/>
+    <rect x="740" y="420" width="220" height="72" rx="8"/>
+    <!-- hooks and jobs -->
+    <rect x="680" y="160" width="280" height="90" rx="8" stroke-dasharray="5 3"/>
+    <rect x="40" y="270" width="240" height="72" rx="8" stroke-dasharray="2 3"/>
+    <rect x="40" y="380" width="240" height="72" rx="8" stroke-dasharray="5 3" opacity="0.6"/>
+    <!-- store -->
+    <rect x="30" y="540" width="940" height="112" rx="10" stroke-width="2"/>
+    <rect x="40" y="575" width="220" height="66" rx="6"/>
+    <rect x="270" y="575" width="220" height="66" rx="6"/>
+    <rect x="500" y="575" width="220" height="66" rx="6"/>
+    <rect x="730" y="575" width="230" height="66" rx="6"/>
+    <!-- lifecycle -->
+    <rect x="40" y="712" width="160" height="62" rx="8"/>
+    <rect x="230" y="712" width="160" height="62" rx="8"/>
+    <rect x="420" y="712" width="160" height="62" rx="8"/>
+    <rect x="610" y="712" width="160" height="62" rx="8"/>
+    <rect x="800" y="712" width="160" height="62" rx="8"/>
+    <rect x="40" y="828" width="920" height="52" rx="8" stroke-dasharray="2 3"/>
+  </g>
+  <!-- human in the loop -->
+  <g fill="none" stroke="#c2410c" stroke-width="2">
+    <line x1="150" y1="168" x2="346" y2="42" marker-end="url(#h)"/>
+    <line x1="350" y1="88" x2="232" y2="166" marker-end="url(#h)"/>
+  </g>
+  <!-- agent links -->
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <line x1="282" y1="197" x2="368" y2="197" marker-end="url(#a)"/>
+    <line x1="368" y1="215" x2="282" y2="215" marker-end="url(#a)"/>
+    <polyline points="500,240 500,280"/>
+    <polyline points="360,280 640,280"/>
+    <line x1="360" y1="280" x2="360" y2="318" marker-end="url(#a)"/>
+    <line x1="500" y1="280" x2="500" y2="318" marker-end="url(#a)"/>
+    <line x1="640" y1="280" x2="640" y2="318" marker-end="url(#a)"/>
+    <line x1="360" y1="380" x2="360" y2="418" marker-end="url(#a)"/>
+    <line x1="500" y1="380" x2="500" y2="418" marker-end="url(#a)"/>
+    <line x1="640" y1="380" x2="640" y2="418" marker-end="url(#a)"/>
+    <line x1="738" y1="456" x2="703" y2="456" marker-end="url(#a)"/>
+    <line x1="678" y1="205" x2="632" y2="205" stroke-dasharray="4 3"/>
+    <line x1="160" y1="240" x2="160" y2="270" stroke-dasharray="2 3"/>
+    <line x1="282" y1="416" x2="298" y2="440" stroke-dasharray="4 3" opacity="0.6"/>
+    <!-- writes / reads the repo -->
+    <line x1="40" y1="518" x2="960" y2="518"/>
+    <line x1="150" y1="518" x2="150" y2="537" marker-end="url(#a)"/>
+    <line x1="380" y1="518" x2="380" y2="537" marker-end="url(#a)"/>
+    <line x1="610" y1="518" x2="610" y2="537" marker-end="url(#a)"/>
+    <line x1="845" y1="518" x2="845" y2="537" marker-end="url(#a)"/>
+    <!-- lifecycle loop -->
+    <line x1="200" y1="743" x2="228" y2="743" marker-end="url(#a)"/>
+    <line x1="390" y1="743" x2="418" y2="743" marker-end="url(#a)"/>
+    <line x1="580" y1="743" x2="608" y2="743" marker-end="url(#a)"/>
+    <line x1="770" y1="743" x2="798" y2="743" marker-end="url(#a)"/>
+    <path d="M880,774 L880,798 L120,798 L120,777" marker-end="url(#a)"/>
+    <!-- handover written and read -->
+    <line x1="520" y1="710" x2="770" y2="644" marker-end="url(#a)" stroke-dasharray="4 3"/>
+    <line x1="900" y1="643" x2="900" y2="709" marker-end="url(#a)" stroke-dasharray="4 3"/>
+  </g>
+  <g fill="currentColor" font-size="12.5">
+    <!-- human -->
+    <text x="500" y="44" text-anchor="middle" font-size="15" font-weight="700" fill="#c2410c">Human (owner)</text>
+    <text x="500" y="64" text-anchor="middle">decides scope, UX, outward acts, money,</text>
+    <text x="500" y="80" text-anchor="middle">release go; delegates work order, CI, wording</text>
+    <text x="500" y="96" text-anchor="middle" opacity="0.75">about 2.5 hours a day</text>
+    <!-- popup labels -->
+    <text x="218" y="86" text-anchor="end" fill="#c2410c">popup: facts, options,</text>
+    <text x="218" y="102" text-anchor="end" fill="#c2410c">one recommendation</text>
+    <text x="218" y="118" text-anchor="end" fill="#c2410c" opacity="0.85">(none 22:00–08:00)</text>
+    <text x="296" y="140" fill="#c2410c">answer, logged word for word</text>
+    <!-- agents -->
+    <text x="160" y="198" text-anchor="middle" font-size="14" font-weight="700">Business</text>
+    <text x="160" y="217" text-anchor="middle">the human's only contact</text>
+    <text x="160" y="233" text-anchor="middle">decision log · user-facing wording</text>
+    <text x="500" y="198" text-anchor="middle" font-size="14" font-weight="700">Reviewer</text>
+    <text x="500" y="217" text-anchor="middle">tech lead · only editor of the register</text>
+    <text x="500" y="233" text-anchor="middle">hands out work · merges on green CI</text>
+    <text x="325" y="190" text-anchor="middle" font-size="11">ping</text>
+    <text x="325" y="230" text-anchor="middle" font-size="11">reply</text>
+    <text x="652" y="275" font-size="12">dispatch rows · review PRs</text>
+    <text x="360" y="347" text-anchor="middle" font-weight="700">Implementer A</text>
+    <text x="360" y="365" text-anchor="middle" font-size="11.5">own queue</text>
+    <text x="500" y="347" text-anchor="middle" font-weight="700">Implementer B</text>
+    <text x="500" y="365" text-anchor="middle" font-size="11.5">own queue</text>
+    <text x="640" y="347" text-anchor="middle" font-weight="700">Implementer C</text>
+    <text x="640" y="365" text-anchor="middle" font-size="11.5">own queue</text>
+    <text x="652" y="404" font-size="12">PR, after self-review</text>
+    <!-- code + fable -->
+    <text x="500" y="442" text-anchor="middle" font-weight="700">Code repos</text>
+    <text x="500" y="460" text-anchor="middle">one git worktree per implementer → PR → CI</text>
+    <text x="500" y="478" text-anchor="middle"><tspan font-weight="700">HOOK</tspan> (git pre-commit, main repo): lint + API contract check</text>
+    <text x="850" y="444" text-anchor="middle" font-weight="700">Claude Fable</text>
+    <text x="850" y="462" text-anchor="middle">independent second review</text>
+    <text x="850" y="478" text-anchor="middle">risky changes, before release</text>
+    <!-- hooks and jobs -->
+    <text x="694" y="181" font-weight="700">HOOK (live): dispatch watcher</text>
+    <text x="694" y="199">runs on the Reviewer's SessionStart / Stop</text>
+    <text x="694" y="216">checks the register every 5 min</text>
+    <text x="694" y="233">wakes it: work ready, or idle &gt; 10 min</text>
+    <text x="52" y="290" font-weight="700">Scheduled (in-session cron)</text>
+    <text x="52" y="308">every 30 min: idle check + inbox scan</text>
+    <text x="52" y="325">daily usage report · Friday audit</text>
+    <text x="52" y="400" font-weight="700" opacity="0.7">HOOKS (planned)</text>
+    <text x="52" y="418" opacity="0.7">refuse git commit -a</text>
+    <text x="52" y="435" opacity="0.7">give the current time each turn</text>
+    <!-- store -->
+    <text x="500" y="512" text-anchor="middle" font-size="12">every agent writes here as files, and reads it at start</text>
+    <text x="44" y="563" font-size="14" font-weight="700">Shared memory: one private planning repo (git)</text>
+    <text x="150" y="600" text-anchor="middle" font-weight="700">DECISIONS.md</text>
+    <text x="150" y="618" text-anchor="middle">append-only, who and when</text>
+    <text x="150" y="634" text-anchor="middle">Business writes</text>
+    <text x="380" y="600" text-anchor="middle" font-weight="700">Task register</text>
+    <text x="380" y="618" text-anchor="middle">one row per task</text>
+    <text x="380" y="634" text-anchor="middle">Reviewer edits</text>
+    <text x="610" y="600" text-anchor="middle" font-weight="700">Inbox threads</text>
+    <text x="610" y="618" text-anchor="middle">the letter behind each ping</text>
+    <text x="610" y="634" text-anchor="middle">scanned every 30 min</text>
+    <text x="845" y="600" text-anchor="middle" font-weight="700">Handovers</text>
+    <text x="845" y="618" text-anchor="middle">the checkpoint a session</text>
+    <text x="845" y="634" text-anchor="middle">writes before it is cleared</text>
+    <!-- lifecycle -->
+    <text x="44" y="700" font-size="14" font-weight="700">Context management: every session is disposable</text>
+    <text x="682" y="686" font-size="11.5">writes</text>
+    <text x="908" y="680" font-size="11.5">reads</text>
+    <text x="120" y="737" text-anchor="middle" font-weight="700">Work</text>
+    <text x="120" y="755" text-anchor="middle" font-size="11.5">helper agents read wide,</text>
+    <text x="120" y="769" text-anchor="middle" font-size="11.5">return only conclusions</text>
+    <text x="310" y="737" text-anchor="middle" font-weight="700">Near 300K tokens</text>
+    <text x="310" y="755" text-anchor="middle" font-size="11.5">/autocompact 300k</text>
+    <text x="310" y="769" text-anchor="middle" font-size="11.5">is only the backstop</text>
+    <text x="500" y="737" text-anchor="middle" font-weight="700">Write handover</text>
+    <text x="500" y="755" text-anchor="middle" font-size="11.5">commit + push:</text>
+    <text x="500" y="769" text-anchor="middle" font-size="11.5">the checkpoint</text>
+    <text x="690" y="737" text-anchor="middle" font-weight="700">/clear</text>
+    <text x="690" y="755" text-anchor="middle" font-size="11.5">the human clears it</text>
+    <text x="690" y="769" text-anchor="middle" font-size="11.5">at a clean break</text>
+    <text x="880" y="737" text-anchor="middle" font-weight="700">Resume prompt</text>
+    <text x="880" y="755" text-anchor="middle" font-size="11.5">one line: read the handover</text>
+    <text x="880" y="769" text-anchor="middle" font-size="11.5">and the latest decisions</text>
+    <text x="500" y="815" text-anchor="middle" font-size="11.5" opacity="0.8">and back to work</text>
+    <text x="56" y="850" font-weight="700">Loaded at every start:</text>
+    <text x="200" y="850">CLAUDE.md rules + Claude Code auto-memory (standing preferences and lessons;</text>
+    <text x="200" y="868">Business has its own, the four tech sessions share one). Nothing else carries over except files.</text>
+  </g>
+</svg>
+<figcaption>How the five agents fit together. The human (orange) talks only to Business, by multiple-choice popups whose answers are logged word for word. Agents ping each other in real time, but what matters lives as files in one private git repo. Each session is cleared before its context fills, and resumes from its handover.</figcaption>
+</figure>
+
 **Six principles that held up.**
 
 1. **The git repo is the only shared memory.** Decisions, tasks, threads and handovers are all files. No agent relies on what another one remembers.
