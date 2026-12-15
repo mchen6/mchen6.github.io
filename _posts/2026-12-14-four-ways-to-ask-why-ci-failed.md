@@ -76,7 +76,7 @@ We didn't choose them by hand. A script went through GitHub's public Python proj
 
 An answer is **fully correct** only if it gets all three parts right:
 
-1. **What failed:** the failing job or step, and the error that decided it.
+1. **What failed:** the error that decided it, and where. The key fixed what had to be named for each run: for some, both the job and the step, or a particular file.
 2. **How far it went:** which jobs failed and which didn't.
 3. **The verdict:** new, flaky or recurring.
 
@@ -112,13 +112,13 @@ Totals are added up before rounding.
 **Where the answers went wrong:**
 
 - **The verdict was the hard part.** On IPTV, all four said "recurring" where the rule says "flaky": the same failure kept coming back, but the same code had also passed. Jobs_Applier_AI_Agent was the same kind of case, and only the pack's answer was accepted there, by one scorer of the two.
-- **Scorer 1 was stricter about detail.** For the other three approaches it often marked an answer down for describing the right error without naming the exact job, step or file. Scorer 2 accepted all of those descriptions. Much of the gap between the two scorers comes from this.
+- **Scorer 1 was stricter about detail.** For the other three approaches it often marked an answer down for describing the right error without naming the exact job, step or file. Scorer 2 accepted all of those descriptions. That explains 7 of their 9 disagreements. Without that requirement, scorer 1's counts would have been 6 for the pack, 7 for `gh`, 8 for Code Mode and 7 for GitHub's MCP server, which puts the pack last.
 
 ## What this doesn't show
 
 - **It's a small test:** 10 failures, each asked once per approach, on one day, with one model.
 - **The scorers disagreed on 9 of the 40 answers.** If every one of those is counted against the pack, and for the others, the pack comes last on correctness: 6, against 7 for `gh`, 7 for GitHub's MCP server and 8 for Code Mode.
-- **The verdict rule is ours.** The answer key uses the same written rule the pack follows, which gives the pack a head start on that part.
+- **The verdict rule is ours.** The answer key uses the rule the pack was built on, which gives the pack a head start on that part. The key applies it to the last 50 runs of every kind; the pack by default reads 100 and leaves out pull-request runs.
 - **AI wrote the answer key and did the scoring.** No person re-marked the answers.
 - **Cost is not a bill.** It's each conversation's tokens at Anthropic's list prices, as Claude Code reports it. A subscription doesn't charge this way.
 - **Only one kind of failure was tested:** GitHub Actions runs in popular public Python projects that later passed again. Private projects, other languages and very busy projects may look different.
@@ -130,7 +130,7 @@ Totals are added up before rounding.
 - **Isolation:** every conversation ran in its own container with a fresh, empty configuration. Web search and web fetch were off.
 - **Access:** the same read-only access to GitHub for all four.
 - **Permissions:** Claude Code's default mode. If it asked to use a tool outside its setup, the answer was always no. That happened in 3 of the 10 conversations with GitHub's MCP server, and all three still finished.
-- **Our side:** ci-failure-triage 0.8.0, ch-local 1.1.0, countinghouse 9.0.0.
+- **Our side:** ci-failure-triage 0.8.0, ch-local 1.1.0, countinghouse 9.0.0. ch-local's launcher was the 1.1.0 program, packaged under a development version number.
 - **Code Mode's cost:** Claude Code's own figure and the price worked out from its transcripts differed by more than 5% in 8 of 10 conversations. The table uses Claude Code's figure, $2.93. The transcripts give $2.76.
 
 The code is open source: [the CI triage pack](https://github.com/mchen6/ch-pack-ci-failure-triage), [ch-local](https://github.com/mchen6/ch-local) and [countinghouse](https://github.com/mchen6/countinghouse). If you run a comparison like this on your own projects, I'd like to hear what you find.
