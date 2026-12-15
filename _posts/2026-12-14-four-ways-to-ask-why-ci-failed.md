@@ -4,6 +4,8 @@ title: "Four ways to ask Claude Code why CI failed: similar accuracy, very diffe
 date: 2026-12-14
 ---
 
+<style>.post-content table { display: block; overflow-x: auto; } .post-content details { margin-bottom: 1.5em; }</style>
+
 When a project's automated checks (its CI) fail, someone has to find out why. A coding agent such as Claude Code can do that, but it needs a way to reach GitHub, where the run history and the logs are. There are several ways to give it one, and I wanted to know whether the choice matters.
 
 So we asked Claude Code the same question about 10 real CI failures in popular open-source Python projects, four different ways, and scored the 40 answers blind.
